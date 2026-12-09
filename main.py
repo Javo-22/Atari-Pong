@@ -1,114 +1,173 @@
+
 import pygame
+import interfaz
+import configuracion as config
+import motor
+import audio
 
-#inicialización de pygame
+#inicializacion del programa
 pygame.init()
+audio.inicializar()
 
-#dimensiones de la ventana
-ancho = 800
-alto = 500
+pantalla = pygame.display.set_mode(
+    (config.ancho, config.alto)
+)
 
-#colores en formato RGB
-Negro = (0,0,0)
-Blanco = (255,255,255)
-
-#creación de la ventana
-pantalla = pygame.display.set_mode((ancho, alto))
 pygame.display.set_caption("Atari Pong")
 
-#control de fotogramas
 reloj = pygame.time.Clock()
 
-# Creación de los objetos del juego
-barra1 = pygame.Rect(20, 200, 15, 100)
-barra2 = pygame.Rect(765, 200, 15, 100)
-pelota = pygame.Rect(392, 242, 16, 16)
-
-#velocidad de las barras
-velocidad = 5
-
-#velocidad de la pelota
-velocidad_pelota_x = 4
-velocidad_pelota_y = 4
-
-#puntuación jugadores
-puntos1 = 0
-puntos2 = 0
-
-#fuente del marcador
-fuente = pygame.font.Font(None, 60)
-
 ejecutando = True
+estado = "principal"
+ganador = ""
 
-# Bucle principal
+#bucle principal del programa
 while ejecutando:
 
-    #Detectar eventos del usuario
+    #ejecutar la partida
+    if estado == "partida":
+
+        resultado = motor.jugar(pantalla)
+
+        if resultado == "salir":
+            ejecutando = False
+
+        elif resultado == "principal":
+            estado = "principal"
+
+        else:
+            ganador = resultado
+            estado = "ganador"
+
+        continue
+
+    #gestor de interfaz
+    if estado == "principal":
+        jugar, opciones, salir = interfaz.menu_principal(pantalla)
+
+    elif estado == "modo":
+        individual, multijugador, volver = interfaz.menu_modo(pantalla)
+
+    elif estado == "dificultad":
+        facil, intermedio, dificil, volver = interfaz.menu_dificultad(pantalla)
+
+    elif estado == "puntos":
+        cinco, diez, volver = interfaz.menu_puntos(pantalla)
+
+    elif estado == "ganador":
+        repetir, volver, salir = interfaz.menu_ganador(pantalla, ganador)
+
+    elif estado == "opciones":
+        sonido, idioma, controles, volver = interfaz.menu_opciones(pantalla)
+
+    #detectar eventos del usuario
     for evento in pygame.event.get():
+
         if evento.type == pygame.QUIT:
             ejecutando = False
 
-    #detectar teclas
-    teclas = pygame.key.get_pressed()
+        if evento.type == pygame.MOUSEBUTTONDOWN:
 
-    #movimiento p1
-    if teclas[pygame.K_w] and barra1.top > 0:
-        barra1.y -= velocidad
+            if evento.button == 1:
 
-    if teclas[pygame.K_s] and barra1.bottom < alto:
-        barra1.y += velocidad
+                #menu principal
+                if estado == "principal":
 
-    #movimiento p2
-    if teclas[pygame.K_UP] and barra2.top > 0:
-        barra2.y -= velocidad
+                    if jugar.collidepoint(evento.pos):
+                        estado = "modo"
 
-    if teclas[pygame.K_DOWN] and barra2.bottom < alto:
-        barra2.y += velocidad
+                    elif opciones.collidepoint(evento.pos):
+                        estado = "opciones"
 
-    pelota.x += velocidad_pelota_x
-    pelota.y += velocidad_pelota_y
+                    elif salir.collidepoint(evento.pos):
+                        ejecutando = False
 
-    if pelota.top <= 0 or pelota.bottom >= alto:
-        velocidad_pelota_y *= -1
+                #modo de juego
+                elif estado == "modo":
 
-    if pelota.colliderect(barra1) and velocidad_pelota_x < 0:
-        velocidad_pelota_x *= -1
+                    if individual.collidepoint(evento.pos):
+                        config.modo = "individual"
+                        estado = "dificultad"
 
-    if pelota.colliderect(barra2) and velocidad_pelota_x > 0:
-        velocidad_pelota_x *= -1
+                    elif multijugador.collidepoint(evento.pos):
+                        config.modo = "multijugador"
+                        estado = "puntos"
 
-    #punto para p1
-    if pelota.right > ancho:
-        puntos1 += 1
-        pelota.center = (ancho//2, alto//2)
-        velocidad_pelota_x = 4
+                    elif volver.collidepoint(evento.pos):
+                        estado = "principal"
 
-    #punto para p2
-    if pelota.left < 0:
-        puntos2 += 1
-        pelota.center = (ancho//2, alto//2)
-        velocidad_pelota_x = -4
+                #dificultad
+                elif estado == "dificultad":
 
-    #Pintar el fondo
-    pantalla.fill(Negro)
-    #barras
-    pygame.draw.rect(pantalla, Blanco, barra1)
-    pygame.draw.rect(pantalla, Blanco, barra2)
-    #pelota
-    pygame.draw.ellipse(pantalla, Blanco, pelota)
-    #dibujar cancha
-    pygame.draw.line(pantalla, Blanco, (400,0), (400,500), 2)
-    #puntuacion
-    marcador1 = fuente.render(str(puntos1), True, Blanco)
-    marcador2 = fuente.render(str(puntos2), True, Blanco)
+                    if facil.collidepoint(evento.pos):
+                        config.dificultad = "facil"
+                        estado = "puntos"
 
-    pantalla.blit(marcador1, (300, 30))
-    pantalla.blit(marcador2, (470, 30))
-    
-    #Actualizar la pantalla
+                    elif intermedio.collidepoint(evento.pos):
+                        config.dificultad = "intermedio"
+                        estado = "puntos"
+
+                    elif dificil.collidepoint(evento.pos):
+                        config.dificultad = "dificil"
+                        estado = "puntos"
+
+                    elif volver.collidepoint(evento.pos):
+                        estado = "modo"
+
+                #limite de puntos
+                elif estado == "puntos":
+
+                    if cinco.collidepoint(evento.pos):
+                        config.limite_puntos = 5
+                        estado = "partida"
+
+                    elif diez.collidepoint(evento.pos):
+                        config.limite_puntos = 10
+                        estado = "partida"
+
+                    elif volver.collidepoint(evento.pos):
+
+                        if config.modo == "individual":
+                            estado = "dificultad"
+
+                        else:
+                            estado = "modo"
+
+                #pantalla del ganador
+                elif estado == "ganador":
+
+                    if repetir.collidepoint(evento.pos):
+                        estado = "modo"
+
+                    elif volver.collidepoint(evento.pos):
+                        estado = "principal"
+
+                    elif salir.collidepoint(evento.pos):
+                        ejecutando = False
+
+
+                #menu de opciones
+                elif estado == "opciones":
+
+                    if sonido.collidepoint(evento.pos):
+                        config.sonido = not config.sonido
+
+                    elif idioma.collidepoint(evento.pos):
+
+                        if config.idioma == "es":
+                            config.idioma = "en"
+                        else:
+                            config.idioma = "es"
+
+                    elif controles.collidepoint(evento.pos):
+                        config.invertir_controles = not config.invertir_controles
+
+                    elif volver.collidepoint(evento.pos):
+                        estado = "principal"
+
+                break
+
     pygame.display.flip()
-
-    #limitar fps
-    reloj.tick(60)
+    reloj.tick(config.fps)
 
 pygame.quit()
-
