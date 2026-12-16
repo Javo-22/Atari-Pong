@@ -1,66 +1,48 @@
 
+
 # Atari Pong
 
-Proyecto académico de Desarrollo de Software - UIDE.
+## Integrante
+Javier Yepez
+
+## Objetivo del proyecto
+Desarrollar un videojuego de tenis de mesa digital mediante Python y Pygame, aplicando los conocimientos de programación, diseño funcional y arquitectura de software adquiridos durante la asignatura de Desarrollo de Software.
 
 ## Descripción
-
-Recreación del videojuego clásico Atari Pong utilizando
-Python y Pygame, mediante una arquitectura modular.
+Atari Pong es un videojuego de escritorio inspirado en la dinámica clásica del tenis de mesa digital. El proyecto utiliza una arquitectura modular para facilitar la organización, comprensión y mantenimiento del código.
 
 ## Funcionalidades
-
-- Modo individual contra la computadora.
-- Modo multijugador local.
+- Menú principal interactivo.
+- Modalidad individual contra la computadora.
+- Modalidad multijugador local.
 - Tres niveles de dificultad.
-- Partidas de 5 o 10 puntos.
-- Sistema de puntuación y pantalla del ganador.
-- Efectos de sonido.
-- Idioma español e inglés.
-- Inversión de controles.
-- Menús interactivos.
+- Sistema de puntuación.
+- Detección de colisiones.
+- Configuración de sonido, idioma y controles.
 
-## Arquitectura del software
-
-- main.py: programa principal.
-- interfaz.py: gestor de interfaz y menús.
-- entradas.py: gestor de entradas del usuario.
-- motor.py: motor del videojuego.
-- configuracion.py: gestor de estado y configuración.
-- audio.py: gestor de audio.
-
-## Herramientas utilizadas
-
-- Python 3.12
-- Pygame 2.6.1
-- Visual Studio Code
+## Tecnologías utilizadas
+- Python
+- Pygame
 - Git y GitHub
 
-## Instalación
+## Arquitectura del software
+- main.py: ejecución principal del programa.
+- interfaz.py: interfaz gráfica y menús.
+- motor.py: lógica y mecánicas del videojuego.
+- configuracion.py: parámetros y configuración.
+- audio.py: gestión del sonido.
 
-python -m pip install -r requirements.txt
+## Ejecución del programa
+1. Instalar Python.
+2. Instalar Pygame mediante `pip install pygame`.
+3. Descargar el repositorio.
+4. Ejecutar `python main.py`.
 
-## Ejecución
+## Documentación
+El repositorio incluye los diagramas de casos de uso y arquitectura de software correspondientes al diseño del sistema.
 
-python main.py
-
-## Controles
-
-- Jugador 1: W y S.
-- Jugador 2: flechas arriba y abajo.
-- ESC: regresar al menú principal durante la partida.
-- Mouse: navegación por los menús.
-
-## Diagramas de flujo
-
-Los diagramas correspondientes al diseño del software
-se encuentran en la carpeta diagramas/.
-
-## Etapas del desarrollo
-
-Paso 1: configuración del entorno, diagramas de flujo
-y desarrollo inicial del videojuego.
-
-Paso 2: implementación de las funcionalidades principales,
-arquitectura modular y desarrollo completo del programa.
+## Información académica
+- Universidad Internacional del Ecuador (UIDE).
+- Asignatura: Desarrollo de Software.
+- Fecha: 15 de diciembre de 2026.
 
